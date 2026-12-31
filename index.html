@@ -1,0 +1,486 @@
+<!doctype html>
+<!--
+  =====================================================================
+  EMPEIRYA — the website
+  ---------------------------------------------------------------------
+  Know thyself. In a busy life you forget what you faced and what you
+  achieved. Empeirya keeps it, year after year, so you can see the
+  person it built.
+
+  One static page: no build step, no server, and it sends nothing
+  anywhere. To run it, serve this folder (python3 -m http.server 8010)
+  or open this file. Fonts load from Google Fonts when online.
+
+  Files:
+    css/styles.css       look of the website, section by section
+    css/book-engine.css  the sample books' stage and controls
+    css/book-pages.css   look of the pages inside the books
+    js/main.js           first screen stories, sample-book stage,
+                         How it works, handwriting
+    js/book-engine.js    the seven sample books
+    js/lifeprint.js      the line of years that grows into the tree
+    js/mark.js           the logo's one drawing
+    js/qr.js             draws the small codes on book pages
+
+  Page order: top bar → first screen ("Know thyself.", then stories
+              that take turns: a film, the words recorded, the page
+              they become) → what made you (the line of years) →
+              sample books → how it works → handwriting → join → footer
+  =====================================================================
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Empeirya · Know thyself</title>
+  <meta name="description" content="Who are you, if you cannot remember what made you! In a busy life you forget what you faced and what you achieved. Empeirya keeps it, year after year, so you can see the person it built.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=GFS+Didot&family=Commissioner:wght@300;400;500;600&family=Fredoka:wght@400;500;600;700&family=Comic+Neue:wght@700&family=Bangers&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Caveat:wght@500;700&family=Kalam:wght@300;400&family=Akaya+Kanadaka&family=Gloria+Hallelujah&family=Tiro+Devanagari+Hindi&family=Tiro+Devanagari+Sanskrit&family=Tiro+Kannada&family=Cormorant+Garamond:ital,wght@0,500;1,500;1,600&family=Bebas+Neue&family=Fraunces:ital,opsz,wght@1,9..144,400;1,9..144,600&display=swap">
+  <link rel="stylesheet" href="css/book-pages.css?v=1798741790">
+  <link rel="stylesheet" href="css/book-engine.css?v=1798741790">
+  <link rel="stylesheet" href="css/styles.css?v=1798741790">
+</head>
+<body>
+
+<!-- Reusable drawings. Defined once here, then used anywhere with
+     <svg><use href="#olive"/></svg>. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Olive branch: the brand emblem (Greek symbol of wisdom and peace) -->
+  <symbol id="olive" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M32 58C32 40 30 22 22 6"/><path d="M32 58C32 40 34 22 42 6"/></g><g fill="currentColor"><ellipse cx="24" cy="16" rx="5.5" ry="2.2" transform="rotate(-35 24 16)"/><ellipse cx="18" cy="24" rx="5.5" ry="2.2" transform="rotate(20 18 24)"/><ellipse cx="27" cy="30" rx="5.5" ry="2.2" transform="rotate(-40 27 30)"/><ellipse cx="22" cy="40" rx="5.5" ry="2.2" transform="rotate(25 22 40)"/><ellipse cx="40" cy="16" rx="5.5" ry="2.2" transform="rotate(35 40 16)"/><ellipse cx="46" cy="24" rx="5.5" ry="2.2" transform="rotate(-20 46 24)"/><ellipse cx="37" cy="30" rx="5.5" ry="2.2" transform="rotate(40 37 30)"/><ellipse cx="42" cy="40" rx="5.5" ry="2.2" transform="rotate(-25 42 40)"/><circle cx="29" cy="47" r="2.2"/><circle cx="36" cy="49" r="2.2"/></g></symbol>
+  <!-- Heart: emblem for the baby book -->
+  <symbol id="heart" viewBox="0 0 64 64"><path fill="currentColor" d="M32 54C18 44 8 35 8 23a12 12 0 0 1 24-4 12 12 0 0 1 24 4c0 12-10 21-24 31z"/></symbol>
+  <!-- Small footprint for the "first steps" picture -->
+  <symbol id="foot" viewBox="-12 -24 24 40"><g fill="#8C6F56"><ellipse cx="0" cy="2" rx="7" ry="12"/><circle cx="-5.5" cy="-14" r="2.6"/><circle cx="-1.5" cy="-16.5" r="2.4"/><circle cx="2.5" cy="-16" r="2.2"/><circle cx="5.5" cy="-13.5" r="2"/><circle cx="7.2" cy="-10.3" r="1.7"/></g></symbol>
+  <!-- North star: emblem for the founder book -->
+  <symbol id="star" viewBox="0 0 64 64"><path fill="currentColor" d="M32 4c2 14 6 22 12 28-6 6-10 14-12 28-2-14-6-22-12-28 6-6 10-14 12-28z"/><path fill="currentColor" opacity=".65" d="M51 8c.8 5 2.4 8.2 5 10.5-2.6 2.3-4.2 5.5-5 10.5-.8-5-2.4-8.2-5-10.5 2.6-2.3 4.2-5.5 5-10.5zM13 38c.8 5 2.4 8.2 5 10.5-2.6 2.3-4.2 5.5-5 10.5-.8-5-2.4-8.2-5-10.5 2.6-2.3 4.2-5.5 5-10.5z"/></symbol>
+  <!-- Compass: emblem for the "new country" book -->
+  <symbol id="compass" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="32" cy="32" r="23"/><path d="M32 3v6M32 55v6M3 32h6M55 32h6" stroke-linecap="round"/></g><path fill="currentColor" d="M32 15 38 32 32 49 26 32Z"/><circle cx="32" cy="32" r="3.2" fill="currentColor"/></symbol>
+  <!-- Interlocked rings: emblem for the first-date book -->
+  <symbol id="rings" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="24.5" cy="32" r="14"/><circle cx="39.5" cy="32" r="14"/></g></symbol>
+  <filter id="fx-comic" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="1.9"/><feComponentTransfer><feFuncR type="discrete" tableValues="0 .28 .55 .8 1"/><feFuncG type="discrete" tableValues="0 .28 .55 .8 1"/><feFuncB type="discrete" tableValues="0 .28 .55 .8 1"/></feComponentTransfer></filter>
+  <radialGradient id="pa-glow"><stop offset="0" stop-color="#B98A2E" stop-opacity=".55"/><stop offset="1" stop-color="#B98A2E" stop-opacity="0"/></radialGradient>
+</svg>
+
+
+<!-- ===== NAVIGATION ===== -->
+<nav>
+  <div class="wrap">
+    <a class="mark" href="#top"><img src="img/logo.svg" alt="" width="400" height="356"><span data-brand>Empeirya</span></a>
+    <div class="navlinks">
+      <a href="#inside">Sample books</a><a href="#how">How it works</a>
+    </div>
+    <div class="navacts"><a class="navin" href="https://empeirya.com/sign-in">Sign in</a><a class="btn sm" href="https://empeirya.com/sign-up">Create account</a></div>
+  </div>
+</nav>
+
+
+<!-- ===== HERO: a film of someone telling a memory, and the book it becomes.
+     Three stories take turns (a new mother, a young couple, a grandmother):
+     the film behind the headline, the line being spoken under "Recording",
+     and the open book showing the same memory as a finished page. What is
+     written here is the still version; js/main.js section 2 runs the rest. ===== -->
+<header class="hero" id="top">
+  <video class="hero-film on" id="film" muted playsinline preload="none" poster="img/photos/record.jpg" aria-hidden="true"><source src="img/film/memory.mp4" type="video/mp4"></video>
+  <div class="hero-shade" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="hero-copy">
+      <div class="know">
+        <p class="know-t">Know thyself.</p>
+        <p class="know-q">Who are you, if you cannot remember what made you!</p>
+      </div>
+      <h1 id="hook">A borrowed bicycle in the rain. It taught her to go anyway.</h1>
+      <p class="lede"><span data-brand>Empeirya</span> listens while someone you love talks: a voice note, a video, a few photos. It asks what a biographer would ask, writes the pages and designs the book. Keep it in the app, or have the hardcover sent home.</p>
+      <div class="ctas">
+        <a class="btn" href="#inside">Sample books</a>
+        <a class="btn ghost" href="https://empeirya.com/sign-up">Start your book</a>
+      </div>
+      <div class="live" aria-hidden="true">
+        <span class="live-top"><i></i>Recording <b id="clock">2:14</b></span>
+        <p id="heard">“He came on a bicycle, you know, in the rain. Borrowed, not even his.”</p>
+      </div>
+    </div>
+
+    <div class="hero-art">
+      <div class="hb" id="hb" role="img" aria-label="An open book. On the left, a photograph of a grandmother on her verandah. On the right, the story she just told, set as a finished page.">
+        <div class="hbp hb-left hb-photo"><img src="img/photos/record.jpg" alt=""><span>Ammamma, on the verandah</span></div>
+        <div class="hbp hb-right hb-text"><small>Chapter three</small><h3>The bicycle in the rain</h3><p>Your grandfather came to see me on a borrowed bicycle, in the June rain. He was soaked to the knees and behaved as if he had not noticed.</p></div>
+      </div>
+      <p class="hb-note">The same memory, a minute later, as a page.</p>
+    </div>
+  </div>
+</header>
+
+
+<!-- ===== WHAT EMPEIRYA IS: the positioning. One plain statement, then the
+     picture: a wavy line of milestones that gathers one strand for every
+     quality built and ends in a fingerprint. js/lifeprint.js draws it and
+     holds the milestones. Not a memoir maker. ===== -->
+<section class="whysec" id="know">
+  <div class="wrap">
+    <div class="lp" id="lifeprint">
+      <p class="know-say">In a busy life you forget what you faced and what you achieved. <span><span data-brand>Empeirya</span> keeps it, year after year, so you can see the person it built.</span></p>
+      <div class="lp-wave"></div>
+      <div class="lp-cap" aria-live="polite">
+        <p class="lp-cap-k"></p>
+        <p class="lp-cap-w"></p>
+        <p class="lp-cap-h"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SAMPLE BOOKS: one book on the stage at a time =====
+     The chips name the kind of book; picking one (or waiting) brings its
+     book in. Click the book to open it and turn the pages.
+     Structure of a book:
+       <div class="fb">                 the open book (two pages wide)
+         <div class="leaf">             one sheet of paper
+           <div class="face front">     right-hand page
+           <div class="face back">      left-hand page after turning
+     The leaves are built by js/main.js from js/book-engine.js. -->
+<section class="inside" id="inside">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Sample books</h2>
+      <p class="lede">No photograph of a moment? We recreate the picture from your own words.</p>
+    </div>
+    <div class="shelf" role="tablist" aria-label="Kinds of book" id="shelf">
+      <button type="button" role="tab" aria-selected="true" data-b="0" data-title="Seven Steps and One Missing Shoe" data-by="Ishita &amp; Kabir">Wedding memory book</button>
+      <button type="button" role="tab" aria-selected="false" data-b="1" data-title="The Year You Taught Us" data-by="Ananya &amp; Rohan">Baby's first year book</button>
+      <button type="button" role="tab" aria-selected="false" data-b="2" data-title="What Engineering Taught Me" data-by="Arjun Nair">School and college life book</button>
+      <button type="button" role="tab" aria-selected="false" data-b="3" data-title="The Company We Built" data-by="Sofía Martínez">Business story book</button>
+      <button type="button" role="tab" aria-selected="false" data-b="4" data-title="Ten Thousand Miles From Home" data-by="Liam O'Connor">Travel trips book</button>
+      <button type="button" role="tab" aria-selected="false" data-b="5" data-title="The Beginning of Us" data-by="Camille &amp; Noah">Love story book</button>
+      <button type="button" role="tab" aria-selected="false" data-b="6" data-title="Show Up Anyway" data-by="Dev Kulkarni">Sports and fitness book</button>
+    </div>
+  </div>
+  <div class="stage idle" id="stage">
+    <div class="stage-float" id="float">
+
+    <!-- The seven sample books. Their pages are made by js/book-engine.js (the
+         same engine as the app), so every feature reaches both at once. -->
+    <div class="fb closed" id="fb1" data-book="wedding" tabindex="0" aria-label="Seven Steps and One Missing Shoe, use arrow keys to turn pages"></div>
+    <div class="fb closed" id="fb2" data-book="kiara" tabindex="0" hidden aria-label="The Year You Taught Us, use arrow keys to turn pages"></div>
+    <div class="fb closed" id="fb3" data-book="eng" tabindex="0" hidden aria-label="What Engineering Taught Me, use arrow keys to turn pages"></div>
+    <div class="fb closed" id="fb4" data-book="company" tabindex="0" hidden aria-label="The Company We Built, use arrow keys to turn pages"></div>
+    <div class="fb closed" id="fb5" data-book="miles" tabindex="0" hidden aria-label="Ten Thousand Miles From Home, use arrow keys to turn pages"></div>
+    <div class="fb closed" id="fb6" data-book="us" tabindex="0" hidden aria-label="The Beginning of Us, use arrow keys to turn pages"></div>
+    <div class="fb closed" id="fb7" data-book="habit" tabindex="0" hidden aria-label="Show Up Anyway, use arrow keys to turn pages"></div>
+
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="nicherow">
+      <button type="button" class="bk-nav" id="bkprev" aria-label="Previous sample book">‹</button>
+      <p class="niche" aria-live="polite"><b id="nk">Wedding memory book</b><span id="nt">Seven Steps and One Missing Shoe, by Ishita &amp; Kabir</span></p>
+      <button type="button" class="bk-nav" id="bknext" aria-label="Next sample book">›</button>
+    </div>
+    <div class="fb-controls">
+      <button type="button" id="prev" aria-label="Previous page">←</button>
+      <span class="fb-label" id="fbl" aria-live="polite">Cover</span>
+      <button type="button" id="next" aria-label="Next page">→</button>
+    </div>
+  </div>
+</section>
+
+
+<!-- ===== HOW IT WORKS: one trip, from the first voice note to the book =====
+     Across the top: the six steps. Left: a short film of someone using
+     it. Right: the app itself on a laptop and a phone; both screens
+     change with the step. Driven by section 4 of js/main.js. -->
+<section class="how" id="how">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Record it on your phone. Finish it on your laptop.</h2>
+      <p class="lede">Follow one book from start to finish: Tara's college trek to Everest Base Camp.</p>
+    </div>
+
+    <div class="tour">
+      <div class="tfilm">
+        <video id="tvid" muted playsinline preload="none" poster="img/photos/t_trail.jpg" aria-label="A young woman on a trek in Nepal records a voice note on her phone, photographs the people she meets, designs the book on her laptop at home, and reads the finished book"></video>
+        <p class="tcap"><b id="tnum">1</b><span id="tline">On the trail, she says it into her phone.</span></p>
+        <div class="tbar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+
+      <ol class="tsteps" id="tsteps">
+        <li data-s="0" aria-current="step"><b>1</b><h3>Speak or record whenever you want</h3><p>Talk, film, add photos, type, or photograph a handwritten page. Do it in the moment or years later.</p></li>
+        <li data-s="1"><b>2</b><h3>The biographer asks</h3><p>It looks at what you added and asks the follow-up questions: who that was, what happened next, what it taught you.</p></li>
+        <li data-s="2"><b>3</b><h3>Pages are written, pictures recreated</h3><p>Your words come back as finished pages. Where no photograph exists, the picture is recreated from your memoir.</p></li>
+        <li data-s="3"><b>4</b><h3>Edit everything on the Book board</h3><p>See the whole book at once. Change its design, turn any picture into a watercolour, a comic or a sketch, move pages, or just tell the biographer what to change, by typing or speaking.</p></li>
+        <li data-s="4"><b>5</b><h3>The cover is designed</h3><p>Covers are designed from your own story and pictures. Pick one, then ask for any change until it is right.</p></li>
+        <li data-s="5"><b>6</b><h3>Keep it as a digital book</h3><p>Read it in the app and share it with the people in it. Every book you make sits in your library, sorted by kind.</p></li>
+        <li data-s="6"><b>7</b><h3>Print it when you want to</h3><p>Order the hardcover and it comes home. Printing is a choice, not the finish line.</p></li>
+      </ol>
+      <p class="tdesc" id="tdesc"></p>
+
+    <!-- The app on both devices. Every .lv is one laptop screen and every
+         .pv one phone screen; data-s says which step it belongs to. -->
+    <div class="devices" aria-hidden="true">
+      <div class="laptop"><div class="lscreen">
+
+        <!-- 1 · Capture: everything from the trip, by day -->
+        <div class="lv on" data-s="0">
+          <div class="l-side"><span class="l-brand" data-brand>Empeirya</span><i>Library</i><i class="on">Capture</i><i>Biographer</i><i>Book board</i><i>Read</i></div>
+          <div class="l-main">
+            <div class="l-head"><h4>Eleven Days to Base Camp</h4><span>Captured so far: 14 voice notes, 212 photos, 9 videos, 2 handwritten pages</span></div>
+            <div class="l-day"><b>Day 6, Namche Bazaar</b><div class="l-items"><span class="l-voice"><em></em>Voice 1:42</span><img src="img/photos/t_path.jpg" alt=""><img src="img/photos/t_group.jpg" alt=""><span class="l-more">+21 photos</span><span class="l-vid">Video 0:38</span></div></div>
+            <div class="l-day"><b>Day 5, Phakding</b><div class="l-items"><span class="l-voice"><em></em>Voice 0:54</span><span class="l-voice"><em></em>Voice 2:10</span><span class="l-note">Handwritten page</span><span class="l-more">+8 photos</span></div></div>
+            <div class="l-day"><b>Day 4, Lukla</b><div class="l-items"><span class="l-voice"><em></em>Voice 3:05</span><span class="l-vid">Video 1:12</span><span class="l-more">+34 photos</span></div></div>
+            <div class="l-drop">Drag photos, videos and recordings here to add them from this laptop</div>
+          </div>
+        </div>
+
+        <!-- 2 · Biographer -->
+        <div class="lv" data-s="1">
+          <div class="l-emp"><div class="e-head"><img src="img/logo.svg" alt=""><p><b>Empeirya</b>Say what you want. It changes the book.</p></div><div class="e-log"><p class="bub me"><img src="img/photos/t_group.jpg" alt="">The tea house above Namche.</p><p class="bub bot"><img src="img/logo.svg" alt=""><span>Who is the woman pouring the tea?</span></p><p class="bub me">Pasang aunty. She would not let us pay.</p><p class="bub bot"><img src="img/logo.svg" alt=""><span>What did she say when you tried?</span></p><p class="bub me">"You walked here. That is the payment."</p><p class="bub bot"><img src="img/logo.svg" alt=""><span>That line belongs on its own page. Shall I write it?</span></p></div><p class="e-about">About: <b>the whole book</b></p><div class="e-chips"><span>Yes, write it</span><span>Ask me more</span></div><p class="e-in">Tell me what you want…<i></i></p><div class="e-btns"><span>Speak</span><span>Photo</span><span class="go">Send</span></div></div>
+          <div class="l-main l-story">
+            <div class="e-bar"><b>My story</b><span class="on">Eleven Days to Base Camp</span><span>14 voice notes</span><span>212 photos</span></div>
+            <figure class="l-photo"><img src="img/photos/t_group.jpg" alt=""><figcaption>Day 6, the tea house above Namche. Photo by Tara.</figcaption></figure>
+            <div class="l-chips"><span>Pasang aunty</span><span>Ishaan</span><span>Zoya</span><span>Lars &amp; Mia</span></div>
+          </div>
+        </div>
+
+        <!-- 3 · A written page, and a picture recreated from the words -->
+        <div class="lv" data-s="2">
+          <div class="l-side"><span class="l-brand" data-brand>Empeirya</span><i>Library</i><i>Capture</i><i>Biographer</i><i class="on">Book board</i><i>Read</i></div>
+          <div class="l-main l-two">
+            <div class="l-spread">
+              <div class="l-pg"><img src="img/photos/t_bridge_p.jpg" alt=""><small>Recreated from your words</small></div>
+              <div class="l-pg"><em>Day five</em><h5>The bridge at Phakding</h5><p>Nobody took a picture. We were all holding the rails with both hands, and Zoya was counting the planks out loud.</p><b>Fear is quieter when somebody is counting.</b></div>
+            </div>
+            <div class="l-panel">
+              <h6>No photograph of this moment</h6>
+              <p>Picture made from your memoir. Choose how it is drawn.</p>
+              <div class="l-opts"><span>Photograph</span><span class="on">Watercolour</span><span>Pencil</span><span>Comic</span></div>
+              <div class="l-btn">Use this picture</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 · Book board -->
+        <div class="lv" data-s="3">
+          <div class="l-emp"><div class="e-head"><img src="img/logo.svg" alt=""><p><b>Empeirya</b>Say what you want. It changes the book.</p></div><div class="e-log"><p class="bub me">Make this photo a comic print.</p><p class="e-work"><s>Looking closely at your photo</s><b>Drawing it as a comic print</b></p><p class="bub bot"><img src="img/logo.svg" alt=""><span>Here it is in four styles. Tap one to keep it.<span class="e-sty l-sty"><span style="--i:0">Realistic</span><span style="--i:1">Watercolour</span><span style="--i:2">Comic print</span><span style="--i:3">Pencil sketch</span></span></span></p><p class="bub me">Keep the comic. Make the words bigger.</p><p class="bub bot"><img src="img/logo.svg" alt=""><span>Done. Same look for Day 5?</span></p></div><p class="e-about">About: <b>Pasang aunty's tea</b></p><div class="e-chips"><span>Make it moodier</span><span>Put my photo here, top right</span></div><p class="e-in">What should change on this page?<i></i></p><div class="e-btns"><span>Speak</span><span>Photo</span><span class="go">Send</span></div></div>
+          <div class="l-main l-bb">
+            <div class="e-bar"><b>Book board</b><span>Page</span><span class="on">Book</span><span>All pages</span><span class="sp"></span><span>Undo</span><span>Designs</span><span class="go">Done</span></div>
+            <div class="l-bbrow">
+              <div class="l-strip">
+                <div class="l-th"><span class="c"></span><span></span></div>
+                <div class="l-th"><span class="p" style="background-image:url(img/photos/t_path.jpg)"></span><span class="t"></span></div>
+                <div class="l-th sel"><span class="p" style="background-image:url(img/photos/t_group.jpg)"></span><span class="t"></span></div>
+                <div class="l-th"><span class="p" style="background-image:url(img/photos/t_bridge_p.jpg)"></span><span class="t"></span></div>
+              </div>
+              <div class="l-spread">
+                <div class="l-pg"><div class="l-art "><img src="img/photos/t_group.jpg" alt=""><img class="fx fx-w" style="--i:1" src="img/photos/t_group.jpg" alt=""><img class="fx fx-c" style="--i:2" src="img/photos/t_group.jpg" alt=""><img class="fx fx-k" style="--i:3" src="img/photos/t_group.jpg" alt=""><span class="fx fx-say" style="--i:2">You walked here. That is the payment!</span></div></div>
+                <div class="l-pg"><em>Day six</em><h5>Pasang aunty's tea</h5><p>She would not take our money. "You walked here," she said.</p><b>Some debts are passed on, not paid back.</b></div>
+              </div>
+            </div>
+            <div class="e-tray"><span class="on">Choose</span><span>Pen</span><span>Highlighter</span><span>Eraser</span><span>Add words</span><span>Pictures</span></div>
+          </div>
+        </div>
+
+        <!-- 5 · Cover -->
+        <div class="lv" data-s="4">
+          <div class="l-emp"><div class="e-head"><img src="img/logo.svg" alt=""><p><b>Empeirya</b>Say what you want. It changes the book.</p></div><div class="e-log"><p class="bub me">Design the cover. Use the trail photo.</p><p class="e-work"><s>Reading the whole book</s><b>Designing three covers</b></p><p class="bub bot"><img src="img/logo.svg" alt=""><span>Three covers, each made from your story. Tap one.</span></p><p class="bub me">The first one. Make the title bigger.</p><p class="bub bot"><img src="img/logo.svg" alt=""><span>Done. It is on your book now.</span></p></div><p class="e-about">About: <b>the cover</b></p><div class="e-chips"><span>Try a drawn cover</span><span>Change the title</span></div><p class="e-in">What should change on the cover?<i></i></p><div class="e-btns"><span>Speak</span><span>Photo</span><span class="go">Send</span></div></div>
+          <div class="l-main l-cvs">
+            <div class="e-bar"><b>Cover</b><span class="on">Front</span><span>Spine</span><span>Back</span><span class="sp"></span><span>Designs</span><span class="go">Done</span></div>
+            <div class="l-cvrow">
+              <figure class="pick"><div class="cv  "><em>Lukla to Base Camp, 5,364 m</em><b>Eleven Days <i>to</i> Base Camp</b><small>Tara Deshmukh</small></div><figcaption>Photograph, chosen</figcaption></figure>
+              <figure><div class="cv v2 "><svg viewBox="0 0 100 60" preserveAspectRatio="none"><path d="M0 52 L22 30 L34 40 L52 12 L68 36 L80 26 L100 48" /><path d="M0 57 L24 38 L36 46 L52 22 L66 42 L80 34 L100 54"/><path d="M0 60 L26 46 L38 52 L52 32 L64 48 L80 42 L100 60"/></svg><b>Eleven Days to Base Camp</b><small>Tara Deshmukh</small></div><figcaption>Cloth and contour</figcaption></figure>
+              <figure><div class="cv v3 "><img src="img/photos/t_bridge_p.jpg" alt=""><b>Eleven Days to Base Camp</b><small>Tara Deshmukh</small></div><figcaption>Watercolour</figcaption></figure>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 · Library -->
+        <div class="lv" data-s="5">
+          <div class="l-side"><span class="l-brand" data-brand>Empeirya</span><i class="on">Library</i><i>Capture</i><i>Biographer</i><i>Book board</i><i>Read</i></div>
+          <div class="l-main">
+            <div class="l-head"><h4>Your library</h4><div class="l-opts"><span class="on">All</span><span>Travel</span><span>College</span><span>Family</span><span>Wedding</span><span>Love story</span></div></div>
+            <div class="l-shelf">
+              <div class="cv  sm"><em>Lukla to Base Camp, 5,364 m</em><b>Eleven Days <i>to</i> Base Camp</b><small>Tara Deshmukh</small></div>
+              <div class="l-bk" style="--c:#1F3B5C"><span>Hostel Block C</span><small>College, in progress</small></div>
+              <div class="l-bk" style="--c:#6B2328"><span>Aaji's Kitchen</span><small>Family, printed</small></div>
+              <div class="l-bk" style="--c:#4E5A32"><span>Didi's Wedding</span><small>Wedding, digital book</small></div>
+              <div class="l-bk l-new"><span>New book</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6 · Print -->
+        <div class="lv" data-s="6">
+          <div class="l-side"><span class="l-brand" data-brand>Empeirya</span><i>Library</i><i>Capture</i><i>Biographer</i><i>Book board</i><i class="on">Read</i></div>
+          <div class="l-main l-two">
+            <div class="l-cover"><div class="cv  big"><em>Lukla to Base Camp, 5,364 m</em><b>Eleven Days <i>to</i> Base Camp</b><small>Tara Deshmukh</small></div></div>
+            <div class="l-panel">
+              <h6>Print the hardcover</h6>
+              <ul class="l-spec"><li>Cloth-bound hardcover</li><li>64 pages, approved by you</li><li>3 copies</li></ul>
+              <div class="l-btn">Order the printed book</div>
+              <p>Or keep reading it here. It stays in your library either way.</p>
+            </div>
+          </div>
+        </div>
+
+      </div><div class="lbase"></div></div>
+
+      <div class="phone"><div class="pscreen">
+        <!-- 1 · Record -->
+        <div class="pv on" data-s="0">
+          <div class="p-top"><span data-brand>Empeirya</span><span>Day 6</span></div>
+          <h4>I'm listening.</h4>
+          <div class="p-mic"></div>
+          <p class="p-rec">Recording 1:42</p>
+          <p class="p-said">"We reached Namche and my legs gave up before I did…"</p>
+          <div class="p-modes"><span class="on">Voice</span><span>Video</span><span>Photo</span><span>Chat</span><span>Handwriting</span></div>
+        </div>
+        <!-- 2 · It asks -->
+        <div class="pv pv-chat" data-s="1">
+          <div class="p-top"><span data-brand>Empeirya</span><span>My story</span></div><p class="bub me"><img src="img/photos/t_group.jpg" alt="">The tea house above Namche.</p><p class="bub bot"><img src="img/logo.svg" alt=""><span>Who is the woman pouring the tea?</span></p><p class="bub me">Pasang aunty. She would not let us pay.</p><p class="bub bot"><img src="img/logo.svg" alt=""><span>What did she say when you tried?</span></p><p class="e-in">Tell me what you want…</p><div class="e-btns"><span>Speak</span><span>Photo</span><span class="go">Send</span></div><div class="p-tabs"><b>Chat</b><span>Book</span></div>
+        </div>
+        <!-- 3 · It writes -->
+        <div class="pv" data-s="2">
+          <div class="p-top"><span data-brand>Empeirya</span><span>Page 11</span></div>
+          <p class="p-raw">"ok so the bridge. nobody took a pic bc we were all holding on lol. zoya counting planks"</p>
+          <p class="p-arrow">written for the book</p>
+          <div class="p-page"><img src="img/photos/t_bridge_p.jpg" alt=""><i>The bridge at Phakding</i>Nobody took a picture. We were all holding the rails with both hands.<b>Fear is quieter when somebody is counting.</b></div>
+        </div>
+        <!-- 4 · Pages -->
+        <div class="pv pv-chat" data-s="3">
+          <div class="p-top"><span data-brand>Empeirya</span><span>Book board</span></div><div class="l-art p-art"><img src="img/photos/t_group.jpg" alt=""><img class="fx fx-w" style="--i:1" src="img/photos/t_group.jpg" alt=""><img class="fx fx-c" style="--i:2" src="img/photos/t_group.jpg" alt=""><img class="fx fx-k" style="--i:3" src="img/photos/t_group.jpg" alt=""><span class="fx fx-say" style="--i:2">You walked here. That is the payment!</span></div><p class="bub me">Make this a comic print.</p><p class="e-work"><b>Drawing it as a comic print</b></p><p class="bub bot"><img src="img/logo.svg" alt=""><span>Done. Same look for Day 5?</span></p><p class="e-in">Tell me what you want…</p><div class="e-btns"><span>Speak</span><span>Photo</span><span class="go">Send</span></div><div class="p-tabs"><b>Chat</b><span>Pages</span><span>Chosen</span></div>
+        </div>
+        <!-- 5 · Cover -->
+        <div class="pv pv-chat" data-s="4">
+          <div class="p-top"><span data-brand>Empeirya</span><span>Cover</span></div>
+          <div class="cv  p-cv"><em>Lukla to Base Camp, 5,364 m</em><b>Eleven Days <i>to</i> Base Camp</b><small>Tara Deshmukh</small></div><p class="bub me">Make the title bigger.</p><p class="bub bot"><img src="img/logo.svg" alt=""><span>Done. It is on your book now.</span></p>
+          <p class="e-in">Tell me what you want…</p><div class="e-btns"><span>Speak</span><span>Photo</span><span class="go">Send</span></div>
+          <div class="p-tabs"><b>Chat</b><span>Pages</span><span>Chosen</span></div>
+        </div>
+        <!-- 5 · Digital book -->
+        <div class="pv" data-s="5">
+          <div class="p-top"><span data-brand>Empeirya</span><span>Reading</span></div>
+          <div class="p-page tall"><img src="img/photos/t_group.jpg" alt=""><i>Pasang aunty's tea</i>"You walked here," she said. "That is the payment."<b>Some debts are meant to be passed on, not paid back.</b></div>
+          <p class="p-rec">Page 13 of 64</p>
+          <div class="p-share"><i>I</i><i>Z</i><i>L</i><i>M</i><span>Shared with 6 people</span></div>
+        </div>
+        <!-- 6 · Print -->
+        <div class="pv" data-s="6">
+          <div class="p-top"><span data-brand>Empeirya</span><span>Your order</span></div>
+          <div class="cv  p-cv half"><em>Lukla to Base Camp, 5,364 m</em><b>Eleven Days <i>to</i> Base Camp</b><small>Tara Deshmukh</small></div>
+          <ul class="p-track"><li class="done">Pages approved</li><li class="done">Printed and bound</li><li class="now">On its way to you</li></ul>
+          <div class="p-btn">Keep reading in the app</div>
+        </div>
+      </div></div>
+    </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ===== IN YOUR OWN HAND: handwriting kept and typed up side by side =====
+     The toggle swaps the same page between handwriting and the typed
+     version (section 5 of js/main.js). -->
+<section class="hand" id="handwritten">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Some things should stay in your handwriting.</h2>
+      <p class="lede">Write by pen, in any language. Your handwriting is kept exactly as it is, and <span data-brand>Empeirya</span> types it up beside it.</p>
+    </div>
+    <div class="hdemo" id="hdemo" data-mode="hand">
+      <!-- Five example pages, in four scripts. Pick one, then flip it
+           between the handwriting and the typed-up version. -->
+      <div class="hpick" role="tablist" aria-label="Choose an example" id="hpick">
+        <button type="button" role="tab" aria-selected="true" data-h="0">English · Amma</button>
+        <button type="button" role="tab" aria-selected="false" data-h="1"><span lang="hi">हिन्दी</span> · Dadi</button>
+        <button type="button" role="tab" aria-selected="false" data-h="2"><span lang="kn">ಕನ್ನಡ</span> · Ananya, 9</button>
+        <button type="button" role="tab" aria-selected="false" data-h="3"><span lang="sa">संस्कृतम्</span> · Ajja</button>
+        <button type="button" role="tab" aria-selected="false" data-h="4">A child's hand · Arjun, 7</button>
+      </div>
+      <div class="hseg" role="group" aria-label="Show the page as">
+        <button type="button" data-m="hand" aria-pressed="true">Their handwriting</button>
+        <button type="button" data-m="typed" aria-pressed="false">Typed up</button>
+      </div>
+      <!-- To use a real scan instead of the font: add
+             <img class="hscan" src="img/handwriting/hindi.jpg" alt="">
+           as the first child of that page's .hbody. The handwriting font
+           hides itself; the typed-up side still shows on toggle. -->
+      <div class="hpages">
+        <!-- 0 · English: a mother's note -->
+        <div class="hpage on" data-h="0">
+          <span class="runhead">Page 14 · Amma's notebook</span>
+          <div class="hbody">
+            <div class="hink">Beta, the year we reached Pune we had one steel plate and a great deal of hope. Never be afraid of starting small. I began with nothing, and it was enough. — Amma</div>
+            <div class="htyped">Beta, the year we reached Pune we had one steel plate and a great deal of hope. Never be afraid of starting small. I began with nothing, and it was enough. <i>— Amma</i></div>
+          </div>
+          <div class="hfoot"><span class="t-hand">Meera Iyer · scanned with the app</span><span class="t-typed">Typed by <span data-brand>Empeirya</span> · handwriting kept as a facsimile</span></div>
+        </div>
+        <!-- 1 · Hindi: a grandmother's first salary -->
+        <div class="hpage" data-h="1">
+          <span class="runhead">Page 3 · Dadi's diary</span>
+          <div class="hbody" lang="hi">
+            <div class="hink deva">मुन्ना, १९७८ में जब मैंने पहली बार स्कूल में पढ़ाना शुरू किया, तो मेरी तनख़्वाह दो सौ रुपये थी। घर में सब हँसे। पर उसी दो सौ से तेरे पापा की पहली किताबें आईं। जो काम छोटा लगे, उसे पूरे मन से करना। — दादी</div>
+            <div class="htyped deva">मुन्ना, १९७८ में जब मैंने पहली बार स्कूल में पढ़ाना शुरू किया, तो मेरी तनख़्वाह दो सौ रुपये थी। घर में सब हँसे। पर उसी दो सौ से तेरे पापा की पहली किताबें आईं। जो काम छोटा लगे, उसे पूरे मन से करना। <i>— दादी</i></div>
+          </div>
+          <div class="hfoot"><span class="t-hand">Shanti Devi · scanned with the app</span><span class="t-typed">Typed by <span data-brand>Empeirya</span> · Hindi, handwriting kept as a facsimile</span></div>
+        </div>
+        <!-- 2 · Kannada: a nine-year-old after her first fall off a bicycle -->
+        <div class="hpage" data-h="2">
+          <span class="runhead">Page 1 · Ananya's notebook, age 9</span>
+          <div class="hbody" lang="kn">
+            <div class="hink knda kid">ಅಪ್ಪಾ, ಇವತ್ತು ನಾನು ಸೈಕಲ್‌ನಿಂದ ಬಿದ್ದೆ. ಆದರೆ ಮತ್ತೆ ಹತ್ತಿದೆ. ನೀವು ಹೇಳಿದ ಹಾಗೆ, ಬೀಳುವುದೂ ಕಲಿಯುವುದರ ಭಾಗ. — ಅನನ್ಯಾ, ೯ ವರ್ಷ</div>
+            <div class="htyped knda">ಅಪ್ಪಾ, ಇವತ್ತು ನಾನು ಸೈಕಲ್‌ನಿಂದ ಬಿದ್ದೆ. ಆದರೆ ಮತ್ತೆ ಹತ್ತಿದೆ. ನೀವು ಹೇಳಿದ ಹಾಗೆ, ಬೀಳುವುದೂ ಕಲಿಯುವುದರ ಭಾಗ. <i>— ಅನನ್ಯಾ, ೯ ವರ್ಷ</i></div>
+          </div>
+          <div class="hfoot"><span class="t-hand">Ananya, 9 · photographed by Appa</span><span class="t-typed">Typed by <span data-brand>Empeirya</span> · Kannada, her handwriting kept beside it</span></div>
+        </div>
+        <!-- 3 · Sanskrit: a grandfather passes on a verse -->
+        <div class="hpage" data-h="3">
+          <span class="runhead">Page 12 · Ajja's letter, on the day of the thread ceremony</span>
+          <div class="hbody" lang="sa">
+            <div class="hink deva">विद्या ददाति विनयं विनयाद् याति पात्रताम्। पात्रत्वाद् धनमाप्नोति धनाद् धर्मं ततः सुखम्॥ एनं श्लोकं मम पिता मह्यम् अददात्। अद्य अहं तुभ्यं ददामि। — अज्जः</div>
+            <div class="htyped deva">विद्या ददाति विनयं विनयाद् याति पात्रताम्। पात्रत्वाद् धनमाप्नोति धनाद् धर्मं ततः सुखम्॥ एनं श्लोकं मम पिता मह्यम् अददात्। अद्य अहं तुभ्यं ददामि। <i>— अज्जः</i></div>
+          </div>
+          <div class="hfoot"><span class="t-hand">Raghavendra Rao · scanned with the app</span><span class="t-typed">Typed by <span data-brand>Empeirya</span> · Sanskrit, handwriting kept as a facsimile</span></div>
+        </div>
+        <!-- 4 · English, a child's hand: a first letter -->
+        <div class="hpage" data-h="4">
+          <span class="runhead">Page 1 · Arjun's first letter, age 7</span>
+          <div class="hbody">
+            <div class="hink kid">Dear Mum, today I lost my first tooth at school. Miss Rao gave me a sticker. I was brave and I only cried a little bit. Love, Arjun</div>
+            <div class="htyped">Dear Mum, today I lost my first tooth at school. Miss Rao gave me a sticker. I was brave and I only cried a little bit. <i>Love, Arjun</i></div>
+          </div>
+          <div class="hfoot"><span class="t-hand">Arjun, 7 · photographed by Mum</span><span class="t-typed">Typed by <span data-brand>Empeirya</span> · spelling kept as he wrote it</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ===== JOIN: straight to the app's own sign-up and sign-in ===== -->
+<section class="join" id="join">
+  <div class="wrap">
+    <h2>Be one of the first 333.</h2>
+    <div class="ctas">
+      <a class="btn" href="https://empeirya.com/sign-up">Create account</a>
+      <a class="btn ghost" href="https://empeirya.com/sign-in">Sign in</a>
+    </div>
+  </div>
+</section>
+
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="wrap">
+    <span><span data-brand>Empeirya</span> · empeirya.com · made in India</span>
+    <span>Your experiences belong to you.</span>
+  </div>
+</footer>
+
+<!-- Scripts go last so the page content exists before they run. -->
+<script src="js/qr.js?v=1798741790"></script>
+<script>window.EMPEIRYA_AUDIO = "app/audio/"; window.EMPEIRYA_IMG = "img/photos/";</script>
+<script src="js/book-engine.js?v=1798741790"></script>
+<script src="js/mark.js?v=1798741790"></script>
+<script src="js/lifeprint.js?v=1798741790"></script>
+<script src="js/main.js?v=1798741790"></script>
+</body>
+</html>
